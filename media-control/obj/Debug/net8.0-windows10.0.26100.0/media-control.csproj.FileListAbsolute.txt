@@ -1,0 +1,17 @@
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\bin\Debug\net8.0-windows10.0.26100.0\media-control.exe
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\bin\Debug\net8.0-windows10.0.26100.0\media-control.deps.json
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\bin\Debug\net8.0-windows10.0.26100.0\media-control.runtimeconfig.json
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\bin\Debug\net8.0-windows10.0.26100.0\media-control.dll
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\bin\Debug\net8.0-windows10.0.26100.0\media-control.pdb
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\bin\Debug\net8.0-windows10.0.26100.0\Microsoft.Windows.SDK.NET.dll
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\bin\Debug\net8.0-windows10.0.26100.0\WinRT.Runtime.dll
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\media-control.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\media-control.AssemblyInfoInputs.cache
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\media-control.AssemblyInfo.cs
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\media-control.csproj.CoreCompileInputs.cache
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\media-co.226B863A.Up2Date
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\media-control.dll
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\refint\media-control.dll
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\media-control.pdb
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\media-control.genruntimeconfig.cache
+C:\Users\idcsh\Downloads\sounaura-tray-click-fix\sounaura\media-control\obj\Debug\net8.0-windows10.0.26100.0\ref\media-control.dll

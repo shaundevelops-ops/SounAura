@@ -1,0 +1,44 @@
+// @see - https://www.electron.build/configuration/configuration
+{
+  $schema: "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+
+  appId: "com.sounaura.app",
+  asar: true,
+  productName: "Sounaura",
+
+  directories: {
+    output: "release/${version}",
+    buildResources: "build",
+  },
+
+  files: ["dist", "dist-electron"],
+
+  extraResources: [
+    {
+      from: "media-control/publish",
+      to: "media-control",
+      filter: ["SounauraMediaControl.exe"],
+    },
+  ],
+
+  asarUnpack: ["node_modules/windows-media-sessions/**"],
+
+  win: {
+    icon: "build/icon.ico",
+    target: [
+      {
+        target: "nsis",
+        arch: ["x64"],
+      },
+    ],
+    artifactName: "${productName}-Windows-${version}-Setup.${ext}",
+  },
+
+  nsis: {
+    oneClick: false,
+    perMachine: false,
+    allowToChangeInstallationDirectory: true,
+    deleteAppDataOnUninstall: false,
+    shortcutName: "Sounaura",
+  },
+}

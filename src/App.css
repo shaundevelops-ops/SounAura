@@ -1,0 +1,2645 @@
+/* =========================================================
+
+   SOUNAURA — PREMIUM DYNAMIC ISLAND PLAYER
+
+   Clean stylesheet with interactive playback seeking
+
+\========================================================= */
+
+/* =========================================================
+
+   1. DESIGN TOKENS & FOUNDATION
+
+\========================================================= */
+
+:root {
+
+  --c1: #8b5cf6;
+
+  --c2: #06b6d4;
+
+  --c3: #c084fc;
+
+  --ink: #f5f3fa;
+
+  --ink-2: rgba(245, 243, 250, 0.62);
+
+  --ink-3: rgba(245, 243, 250, 0.38);
+
+  --line: rgba(255, 255, 255, 0.08);
+
+  --glass: rgba(255, 255, 255, 0.045);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  font-family:
+
+    'Segoe UI Variable Display',
+
+    'Segoe UI Variable',
+
+    Inter,
+
+    'Segoe UI',
+
+    system-ui,
+
+    sans-serif;
+
+  color: var(--ink);
+
+  font-synthesis: none;
+
+  text-rendering: optimizeLegibility;
+
+  -webkit-font-smoothing: antialiased;
+
+}
+
+*,
+
+*::before,
+
+*::after {
+
+  box-sizing: border-box;
+
+}
+
+html,
+
+body,
+
+#root {
+
+  position: relative;
+
+  width: 100%;
+
+  height: 100%;
+
+  min-width: 0;
+
+  min-height: 0;
+
+  margin: 0;
+
+  padding: 0;
+
+  overflow: hidden;
+
+  background: transparent !important;
+
+}
+
+body {
+
+  color: var(--ink);
+
+  font-family: inherit;
+
+}
+
+button {
+
+  font: inherit;
+
+  color: inherit;
+
+  cursor: pointer;
+
+  border: 0;
+
+  background: none;
+
+  padding: 0;
+
+}
+
+button:disabled {
+
+  cursor: default;
+
+  opacity: 0.4;
+
+}
+
+h2,
+
+h3,
+
+p {
+
+  margin: 0;
+
+}
+
+:focus-visible {
+
+  outline: 2px solid color-mix(in srgb, var(--c1) 70%, white);
+
+  outline-offset: 2px;
+
+}
+
+.desktop {
+
+  position: fixed;
+
+  inset: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  overflow: hidden;
+
+  isolation: isolate;
+
+}
+
+/* =========================================================
+
+   2. ISLAND SHELL
+
+\========================================================= */
+
+.island {
+
+  position: relative;
+
+  width: 100%;
+
+  height: 100%;
+
+  overflow: hidden;
+
+  isolation: isolate;
+
+  user-select: none;
+
+  -webkit-user-select: none;
+
+  background: linear-gradient(
+
+    160deg,
+
+    #0f0f17 0%,
+
+    #09090e 60%,
+
+    #0b0a12 100%
+
+  );
+
+  border-radius: 32px;
+
+  box-shadow:
+
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+
+  transition: border-radius 0.4s var(--ease);
+
+}
+
+.island.compact {
+
+  cursor: pointer;
+
+}
+
+.island.expanded {
+
+  border-radius: 36px;
+
+}
+
+.island::after {
+
+  content: '';
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 5;
+
+  border-radius: inherit;
+
+  pointer-events: none;
+
+  box-shadow: inset 0 0 28px -10px
+
+    color-mix(in srgb, var(--c1) 55%, transparent);
+
+  opacity: 0.55;
+
+  transition: opacity 0.6s ease;
+
+}
+
+.is-paused .island::after {
+
+  opacity: 0.2;
+
+}
+
+/* =========================================================
+
+   3. AMBIENCE & BACKGROUND
+
+\========================================================= */
+
+.ambience {
+
+  position: absolute;
+
+  inset: 0;
+
+  z-index: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+}
+
+.backdrop-art {
+
+  position: absolute;
+
+  inset: -20%;
+
+  width: 140%;
+
+  height: 140%;
+
+  object-fit: cover;
+
+  filter: blur(50px) saturate(1.5);
+
+  opacity: 0.14;
+
+}
+
+.orb {
+
+  position: absolute;
+
+  border-radius: 50%;
+
+  filter: blur(46px);
+
+  opacity: 0.3;
+
+  will-change: transform;
+
+  mix-blend-mode: screen;
+
+}
+
+.orb-a {
+
+  width: 62%;
+
+  height: 70%;
+
+  left: -14%;
+
+  top: -22%;
+
+  background: var(--c1);
+
+  animation: drift-a 14s ease-in-out infinite alternate;
+
+}
+
+.orb-b {
+
+  width: 56%;
+
+  height: 64%;
+
+  right: -16%;
+
+  bottom: -26%;
+
+  background: var(--c2);
+
+  animation: drift-b 17s ease-in-out infinite alternate;
+
+}
+
+.orb-c {
+
+  width: 36%;
+
+  height: 44%;
+
+  left: 34%;
+
+  top: 30%;
+
+  background: var(--c3);
+
+  opacity: 0.18;
+
+  animation: drift-c 11s ease-in-out infinite alternate;
+
+}
+
+.is-paused .orb {
+
+  animation-play-state: paused;
+
+  opacity: 0.16;
+
+}
+
+.is-paused .orb-c {
+
+  opacity: 0.06;
+
+}
+
+@keyframes drift-a {
+
+  to {
+
+    transform: translate3d(22%, 18%, 0) scale(1.25);
+
+  }
+
+}
+
+@keyframes drift-b {
+
+  to {
+
+    transform: translate3d(-20%, -22%, 0) scale(0.9);
+
+  }
+
+}
+
+@keyframes drift-c {
+
+  to {
+
+    transform: translate3d(-24%, 14%, 0) scale(1.3);
+
+  }
+
+}
+
+/* =========================================================
+
+   4. ALBUM ARTWORK
+
+\========================================================= */
+
+.art-wrap {
+
+  position: relative;
+
+  flex-shrink: 0;
+
+  width: 56px;
+
+  height: 56px;
+
+}
+
+.art-wrap.big {
+
+  width: 64px;
+
+  height: 64px;
+
+}
+
+.art-ring {
+
+  position: absolute;
+
+  inset: -3px;
+
+  border-radius: 19px;
+
+  background: conic-gradient(
+
+    from 0deg,
+
+    var(--c1),
+
+    var(--c2),
+
+    var(--c3),
+
+    var(--c1)
+
+  );
+
+  filter: blur(7px);
+
+  opacity: 0;
+
+  transition: opacity 0.6s ease;
+
+}
+
+.is-playing .art-ring {
+
+  opacity: 0.7;
+
+  animation: ring-spin 6s linear infinite;
+
+}
+
+@keyframes ring-spin {
+
+  to {
+
+    transform: rotate(360deg);
+
+  }
+
+}
+
+.album-art {
+
+  position: relative;
+
+  width: 100%;
+
+  height: 100%;
+
+  border-radius: 16px;
+
+  overflow: hidden;
+
+  display: grid;
+
+  place-items: center;
+
+  color: rgba(255, 255, 255, 0.85);
+
+  background: linear-gradient(
+
+    135deg,
+
+    var(--c1),
+
+    var(--c2)
+
+  );
+
+  box-shadow:
+
+    0 6px 20px rgba(0, 0, 0, 0.45),
+
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+
+}
+
+.album-art.big {
+
+  border-radius: 18px;
+
+}
+
+.album-art img {
+
+  display: block;
+
+  width: 100%;
+
+  height: 100%;
+
+  object-fit: cover;
+
+}
+
+/* =========================================================
+
+   5. COMPACT PLAYER
+
+\========================================================= */
+
+.compact-content {
+
+  position: relative;
+
+  z-index: 1;
+
+  width: 100%;
+
+  height: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 0 20px;
+
+  animation: fade-in 0.35s var(--ease);
+
+}
+
+.track-info {
+
+  flex: 1;
+
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 4px;
+
+}
+
+.track-title {
+
+  overflow: hidden;
+
+  font-size: 15px;
+
+  font-weight: 650;
+
+  letter-spacing: -0.01em;
+
+  white-space: nowrap;
+
+  text-overflow: ellipsis;
+
+}
+
+.track-sub {
+
+  overflow: hidden;
+
+  font-size: 12.5px;
+
+  color: var(--ink-2);
+
+  white-space: nowrap;
+
+  text-overflow: ellipsis;
+
+  animation: line-in 0.5s var(--ease);
+
+}
+
+@keyframes line-in {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(6px);
+
+  }
+
+}
+
+.is-playing .track-sub {
+
+  color: color-mix(in srgb, var(--c3) 60%, white);
+
+}
+
+.compact-right {
+
+  position: relative;
+
+  width: 108px;
+
+  height: 36px;
+
+  flex-shrink: 0;
+
+  display: grid;
+
+  place-items: center end;
+
+}
+
+.compact-right > * {
+
+  grid-area: 1 / 1;
+
+  transition:
+
+    opacity 0.25s ease,
+
+    transform 0.3s var(--ease);
+
+}
+
+.quick-controls {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 2px;
+
+  opacity: 0;
+
+  transform: scale(0.9);
+
+  pointer-events: auto;
+
+}
+
+.island.compact:hover .quick-controls {
+
+  opacity: 1;
+
+  transform: none;
+
+  pointer-events: auto;
+
+}
+
+.island.compact:hover .eq {
+
+  opacity: 0;
+
+  transform: scale(0.9);
+
+}
+
+/* =========================================================
+
+   6. ICON BUTTONS
+
+\========================================================= */
+
+.icon-btn {
+
+  width: 34px;
+
+  height: 34px;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 50%;
+
+  color: var(--ink);
+
+  transition:
+
+    *background* 0.2s,
+
+    transform 0.2s var(--ease),
+
+    color 0.2s;
+
+}
+
+.icon-btn:hover:not(:disabled) {
+
+  background: rgba(255, 255, 255, 0.12);
+
+}
+
+.icon-btn:active:not(:disabled) {
+
+  transform: scale(0.9);
+
+}
+
+.icon-btn.primary {
+
+  background: #fff;
+
+  color: #0b0b10;
+
+}
+
+.icon-btn.primary:hover:not(:disabled) {
+
+  background: #fff;
+
+  transform: scale(1.06);
+
+}
+
+.icon-btn.ghost {
+
+  width: 38px;
+
+  height: 38px;
+
+  color: var(--ink-2);
+
+}
+
+.icon-btn.ghost:hover {
+
+  color: var(--ink);
+
+}
+
+/* =========================================================
+
+   7. EQUALIZER
+
+\========================================================= */
+
+.eq {
+
+  height: 30px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: flex-end;
+
+  gap: 3px;
+
+}
+
+.eq i {
+
+  display: block;
+
+  width: 3.5px;
+
+  height: 4px;
+
+  border-radius: 3px;
+
+  background: linear-gradient(
+
+    to top,
+
+    var(--c1),
+
+    var(--c2) 70%,
+
+    var(--c3)
+
+  );
+
+  transform-origin: center;
+
+  transition: height 0.12s linear;
+
+}
+
+.eq.off i {
+
+  background: rgba(255, 255, 255, 0.22);
+
+}
+
+.eq.idle i {
+
+  animation: eq-idle 0.9s ease-in-out infinite alternate;
+
+}
+
+@keyframes eq-idle {
+
+  from {
+
+    height: 4px;
+
+  }
+
+  to {
+
+    height: 22px;
+
+  }
+
+}
+
+.eq.live i:nth-child(1) {
+
+  height: calc(4px + var(--b0, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(2) {
+
+  height: calc(4px + var(--b1, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(3) {
+
+  height: calc(4px + var(--b2, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(4) {
+
+  height: calc(4px + var(--b3, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(5) {
+
+  height: calc(4px + var(--b4, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(6) {
+
+  height: calc(4px + var(--b5, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(7) {
+
+  height: calc(4px + var(--b6, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(8) {
+
+  height: calc(4px + var(--b7, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(9) {
+
+  height: calc(4px + var(--b8, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(10) {
+
+  height: calc(4px + var(--b9, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(11) {
+
+  height: calc(4px + var(--b10, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(12) {
+
+  height: calc(4px + var(--b11, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(13) {
+
+  height: calc(4px + var(--b12, 0) * 26px);
+
+}
+
+.eq.live i:nth-child(14) {
+
+  height: calc(4px + var(--b13, 0) * 26px);
+
+}
+
+.eq.live i {
+
+  animation: none;
+
+}
+
+/* =========================================================
+
+   8. EXPANDED PLAYER
+
+\========================================================= */
+
+.expanded-content {
+
+  position: relative;
+
+  z-index: 1;
+
+  width: 100%;
+
+  height: 100%;
+
+  min-height: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  padding: 22px 22px 16px;
+
+  animation: fade-in 0.4s var(--ease);
+
+}
+
+@keyframes fade-in {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(-6px);
+
+  }
+
+}
+
+.expanded-header {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 16px;
+
+  flex-shrink: 0;
+
+}
+
+.expanded-track-info {
+
+  flex: 1;
+
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 3px;
+
+}
+
+.expanded-track-info h2 {
+
+  overflow: hidden;
+
+  font-size: 19px;
+
+  font-weight: 700;
+
+  letter-spacing: -0.02em;
+
+  white-space: nowrap;
+
+  text-overflow: ellipsis;
+
+}
+
+.expanded-track-info p {
+
+  overflow: hidden;
+
+  font-size: 13.5px;
+
+  color: var(--ink-2);
+
+  white-space: nowrap;
+
+  text-overflow: ellipsis;
+
+}
+
+.source-chip {
+
+  align-self: flex-start;
+
+  margin-top: 4px;
+
+  padding: 2px 9px;
+
+  border-radius: 99px;
+
+  font-size: 10.5px;
+
+  font-weight: 600;
+
+  letter-spacing: 0.04em;
+
+  color: color-mix(in srgb, var(--c3) 70%, white);
+
+  background: color-mix(in srgb, var(--c1) 18%, transparent);
+
+  border: 1px solid color-mix(in srgb, var(--c1) 30%, transparent);
+
+}
+
+/* =========================================================
+
+   9. TABS
+
+\========================================================= */
+
+.tabs {
+
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  flex-shrink: 0;
+
+  margin: 18px 0 12px;
+
+  padding: 3px;
+
+  border-radius: 14px;
+
+  background: var(--glass);
+
+  border: 1px solid var(--line);
+
+}
+
+.tabs button {
+
+  position: relative;
+
+  z-index: 1;
+
+  height: 32px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 7px;
+
+  font-size: 12.5px;
+
+  font-weight: 600;
+
+  letter-spacing: 0.02em;
+
+  color: var(--ink-3);
+
+  transition: color 0.25s;
+
+}
+
+.tabs button.active {
+
+  color: var(--ink);
+
+}
+
+.tab-indicator {
+
+  position: absolute;
+
+  top: 3px;
+
+  bottom: 3px;
+
+  left: 3px;
+
+  width: calc(50% - 3px);
+
+  border-radius: 11px;
+
+  background: linear-gradient(
+
+    135deg,
+
+    color-mix(in srgb, var(--c1) 38%, #1a1a24),
+
+    color-mix(in srgb, var(--c2) 26%, #1a1a24)
+
+  );
+
+  box-shadow:
+
+    0 2px 12px color-mix(in srgb, var(--c1) 30%, transparent),
+
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+  transition: transform 0.4s var(--ease);
+
+}
+
+.tab-body {
+
+  flex: 1;
+
+  min-height: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  animation: tab-in 0.35s var(--ease);
+
+}
+
+@keyframes tab-in {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(8px);
+
+  }
+
+}
+
+/* =========================================================
+
+   10. LYRICS
+
+\========================================================= */
+
+.lyrics-container {
+
+  flex: 1;
+
+  min-height: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+}
+
+.lyrics-bar {
+
+  height: 24px;
+
+  margin-bottom: 4px;
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+}
+
+.lyrics-label {
+
+  font-size: 10.5px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.18em;
+
+  text-transform: uppercase;
+
+  color: color-mix(in srgb, var(--c3) 75%, white);
+
+}
+
+.offset {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 2px;
+
+  padding: 2px;
+
+  border-radius: 99px;
+
+  background: var(--glass);
+
+  border: 1px solid var(--line);
+
+}
+
+.mini-btn {
+
+  width: 20px;
+
+  height: 20px;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 50%;
+
+  color: var(--ink-2);
+
+}
+
+.mini-btn:hover {
+
+  background: rgba(255, 255, 255, 0.12);
+
+  color: var(--ink);
+
+}
+
+.offset-value {
+
+  min-width: 44px;
+
+  font-size: 10.5px;
+
+  font-weight: 600;
+
+  color: var(--ink-2);
+
+  font-variant-numeric: tabular-nums;
+
+}
+
+.lyrics-scroll {
+
+  flex: 1;
+
+  min-height: 0;
+
+  overflow-y: auto;
+
+  overflow-x: hidden;
+
+  padding: 0 4px;
+
+  -webkit-mask-image: linear-gradient(
+
+    to bottom,
+
+    transparent 0,
+
+    #000 16%,
+
+    #000 84%,
+
+    transparent 100%
+
+  );
+
+  mask-image: linear-gradient(
+
+    to bottom,
+
+    transparent 0,
+
+    #000 16%,
+
+    #000 84%,
+
+    transparent 100%
+
+  );
+
+  scrollbar-width: none;
+
+}
+
+.lyrics-scroll::-webkit-scrollbar {
+
+  display: none;
+
+}
+
+.lyrics-pad {
+
+  height: 42%;
+
+}
+
+.lyrics-scroll.plain .lyrics-pad {
+
+  height: 14px;
+
+}
+
+.lyric-line {
+
+  padding: 7px 0;
+
+  font-size: 20px;
+
+  line-height: 1.32;
+
+  font-weight: 700;
+
+  letter-spacing: -0.015em;
+
+  color: rgba(255, 255, 255, 0.34);
+
+  text-wrap: balance;
+
+  transition:
+
+    color 0.4s ease,
+
+    opacity 0.4s ease,
+
+    transform 0.5s var(--ease),
+
+    filter 0.4s ease;
+
+  transform-origin: left center;
+
+}
+
+.synced .lyric-line {
+
+  filter: blur(calc(var(--dist, 0) * 0.55px));
+
+  opacity: calc(1 - var(--dist, 0) * 0.12);
+
+}
+
+.synced .lyric-line.upcoming,
+
+.synced .lyric-line.past {
+
+  transform: scale(0.94);
+
+}
+
+.lyric-line.active {
+
+  filter: drop-shadow(
+
+    0 0 14px color-mix(in srgb, var(--c1) 45%, transparent)
+
+  );
+
+  opacity: 1;
+
+  transform: scale(1);
+
+  color: transparent;
+
+  background: linear-gradient(
+
+    90deg,
+
+    #fff var(--p, 0%),
+
+    rgba(255, 255, 255, 0.42) calc(var(--p, 0%) + 0.5%)
+
+  );
+
+  -webkit-background-clip: text;
+
+  background-clip: text;
+
+  text-shadow: none;
+
+}
+
+.lyric-line.past {
+
+  color: rgba(255, 255, 255, 0.3);
+
+}
+
+.lyrics-scroll.plain {
+
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+
+}
+
+.lyrics-scroll.plain .lyric-line {
+
+  padding: 4px 0;
+
+  font-size: 16px;
+
+  font-weight: 600;
+
+  color: rgba(255, 255, 255, 0.78);
+
+}
+
+.lyric-break {
+
+  height: 14px;
+
+}
+
+.lyric-gap {
+
+  padding: 8px 0;
+
+  color: rgba(255, 255, 255, 0.3);
+
+  font-size: 18px;
+
+}
+
+.lyric-word {
+
+  transition:
+
+    color 0.2s,
+
+    opacity 0.2s;
+
+}
+
+.lyric-line.active .lyric-word {
+
+  -webkit-text-fill-color: initial;
+
+}
+
+.word-active {
+
+  color: #fff;
+
+}
+
+.word-past {
+
+  color: rgba(255, 255, 255, 0.92);
+
+}
+
+.word-upcoming {
+
+  color: rgba(255, 255, 255, 0.4);
+
+}
+
+.lyric-line.active:has(.lyric-word) {
+
+  background: none;
+
+  color: #fff;
+
+}
+
+.lyrics-empty {
+
+  flex: 1;
+
+  display: grid;
+
+  place-content: center;
+
+  justify-items: center;
+
+  gap: 10px;
+
+  color: var(--ink-3);
+
+  font-size: 14px;
+
+  text-align: center;
+
+}
+
+.lyrics-glyph {
+
+  font-size: 38px;
+
+  color: color-mix(in srgb, var(--c1) 70%, white);
+
+  opacity: 0.7;
+
+}
+
+.lyrics-glyph.spin {
+
+  animation: pulse 1.4s ease-in-out infinite;
+
+}
+
+@keyframes pulse {
+
+  50% {
+
+    opacity: 0.25;
+
+    transform: scale(0.92);
+
+  }
+
+}
+
+/* =========================================================
+
+   11. PLAYER FOOTER
+
+\========================================================= */
+
+.player {
+
+  flex-shrink: 0;
+
+  padding-top: 10px;
+
+}
+
+.progress {
+
+  display: grid;
+
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+
+  align-items: center;
+
+  gap: 10px;
+
+  font-size: 11px;
+
+  color: var(--ink-3);
+
+  font-variant-numeric: tabular-nums;
+
+}
+
+.progress > span:last-child {
+
+  text-align: right;
+
+}
+
+/* =========================================================
+
+   12. INTERACTIVE SEEK BAR
+
+\========================================================= */
+
+.progress-track {
+
+  position: relative;
+
+  width: 100%;
+
+  height: 14px;
+
+  display: flex;
+
+  align-items: center;
+
+  overflow: visible;
+
+  border-radius: 99px;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  touch-action: none;
+
+  outline: none;
+
+}
+
+.progress-track::before {
+
+  content: '';
+
+  position: absolute;
+
+  left: 0;
+
+  right: 0;
+
+  height: 4px;
+
+  border-radius: 99px;
+
+  background: rgba(255, 255, 255, 0.12);
+
+  transition: *background* 0.25s ease;
+
+}
+
+.progress-track:hover::before {
+
+  background: rgba(255, 255, 255, 0.2);
+
+}
+
+.progress-fill {
+
+  position: relative;
+
+  z-index: 1;
+
+  height: 4px;
+
+  min-width: 0;
+
+  border-radius: 99px;
+
+  background: linear-gradient(
+
+    90deg,
+
+    var(--c1),
+
+    var(--c2),
+
+    var(--c3)
+
+  );
+
+  box-shadow: 0 0 12px var(--c2);
+
+  transition: width 0.12s linear;
+
+}
+
+.progress-thumb {
+
+  position: absolute;
+
+  top: 50%;
+
+  right: -5px;
+
+  width: 10px;
+
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: #fff;
+
+  opacity: 0;
+
+  transform: translateY(-50%) scale(0.6);
+
+  box-shadow:
+
+    0 0 8px var(--c2),
+
+    0 0 16px color-mix(in srgb, var(--c1) 65%, transparent);
+
+  transition:
+
+    opacity 0.2s ease,
+
+    transform 0.2s var(--ease);
+
+}
+
+.progress-track:hover .progress-thumb,
+
+.progress-track:active .progress-thumb {
+
+  opacity: 1;
+
+  transform: translateY(-50%) scale(1);
+
+}
+
+.progress-track:active .progress-fill {
+
+  transition: none;
+
+}
+
+.progress-track[aria-disabled='true'] {
+
+  cursor: default;
+
+  opacity: 0.45;
+
+}
+
+.progress-track:focus-visible {
+
+  outline: 1px solid color-mix(in srgb, var(--c1) 70%, white);
+
+  outline-offset: 5px;
+
+}
+
+/* =========================================================
+
+   13. PLAYER CONTROLS
+
+\========================================================= */
+
+.player-controls {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 26px;
+
+  margin-top: 10px;
+
+}
+
+.control-button {
+
+  width: 44px;
+
+  height: 44px;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 50%;
+
+  color: var(--ink-2);
+
+  transition:
+
+    color 0.2s,
+
+    transform 0.2s var(--ease),
+
+    *background* 0.2s;
+
+}
+
+.control-button:hover:not(:disabled) {
+
+  color: #fff;
+
+  background: rgba(255, 255, 255, 0.08);
+
+}
+
+.control-button:active:not(:disabled) {
+
+  transform: scale(0.9);
+
+}
+
+.play-button {
+
+  width: 58px;
+
+  height: 58px;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 50%;
+
+  color: #0b0b10;
+
+  background: #fff;
+
+  box-shadow: 0 6px 26px
+
+    color-mix(in srgb, var(--c1) 55%, transparent);
+
+  transition:
+
+    transform 0.25s var(--ease),
+
+    box-shadow 0.3s;
+
+}
+
+.play-button:hover:not(:disabled) {
+
+  transform: scale(1.07);
+
+  box-shadow: 0 8px 34px
+
+    color-mix(in srgb, var(--c2) 60%, transparent);
+
+}
+
+.play-button:active:not(:disabled) {
+
+  transform: scale(0.94);
+
+}
+
+/* =========================================================
+
+   14. AURA PANEL
+
+\========================================================= */
+
+.aura-panel {
+
+  flex: 1;
+
+  min-height: 0;
+
+  overflow-y: auto;
+
+  padding: 2px 4px 8px 2px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 14px;
+
+  scrollbar-width: thin;
+
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+
+  -webkit-mask-image: linear-gradient(
+
+    to bottom,
+
+    #000 calc(100% - 26px),
+
+    transparent
+
+  );
+
+  mask-image: linear-gradient(
+
+    to bottom,
+
+    #000 calc(100% - 26px),
+
+    transparent
+
+  );
+
+}
+
+.aura-panel::-webkit-scrollbar {
+
+  width: 6px;
+
+}
+
+.aura-panel::-webkit-scrollbar-thumb {
+
+  background: rgba(255, 255, 255, 0.16);
+
+  border-radius: 6px;
+
+}
+
+.section {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+
+}
+
+.section-head h3 {
+
+  font-size: 10.5px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.18em;
+
+  text-transform: uppercase;
+
+  color: var(--ink-3);
+
+}
+
+/* =========================================================
+
+   15. AURA MASTER SWITCH
+
+\========================================================= */
+
+.master {
+
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 12px 14px;
+
+  border-radius: 18px;
+
+  text-align: left;
+
+  background: var(--glass);
+
+  border: 1px solid var(--line);
+
+  transition:
+
+    *background* 0.3s,
+
+    border-color 0.3s;
+
+}
+
+.master.on {
+
+  background: linear-gradient(
+
+    135deg,
+
+    color-mix(in srgb, var(--c1) 22%, transparent),
+
+    color-mix(in srgb, var(--c2) 12%, transparent)
+
+  );
+
+  border-color: color-mix(in srgb, var(--c1) 40%, transparent);
+
+}
+
+.master-icon {
+
+  width: 34px;
+
+  height: 34px;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 11px;
+
+  background: rgba(255, 255, 255, 0.07);
+
+  color: var(--ink-2);
+
+  transition: all 0.3s;
+
+}
+
+.master.on .master-icon {
+
+  background: #fff;
+
+  color: #0b0b10;
+
+  box-shadow: 0 0 18px
+
+    color-mix(in srgb, var(--c1) 60%, transparent);
+
+}
+
+/* =========================================================
+
+   16. SETTINGS ROWS
+
+\========================================================= */
+
+.row {
+
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 14px;
+
+  padding: 8px 2px;
+
+  text-align: left;
+
+}
+
+.row-text {
+
+  flex: 1;
+
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 2px;
+
+}
+
+.row-label {
+
+  font-size: 13.5px;
+
+  font-weight: 600;
+
+}
+
+.row-hint {
+
+  font-size: 11.5px;
+
+  color: var(--ink-3);
+
+  line-height: 1.35;
+
+}
+
+.row-value {
+
+  font-size: 11.5px;
+
+  color: var(--ink-2);
+
+  font-variant-numeric: tabular-nums;
+
+}
+
+.slider-row {
+
+  flex-direction: column;
+
+  align-items: stretch;
+
+  gap: 8px;
+
+  cursor: default;
+
+}
+
+.slider-row .row-text {
+
+  flex-direction: row;
+
+  justify-content: space-between;
+
+  align-items: baseline;
+
+}
+
+/* =========================================================
+
+   17. TOGGLE SWITCH
+
+\========================================================= */
+
+.switch {
+
+  position: relative;
+
+  flex-shrink: 0;
+
+  width: 40px;
+
+  height: 24px;
+
+  border-radius: 99px;
+
+  background: rgba(255, 255, 255, 0.14);
+
+  transition: *background* 0.3s;
+
+}
+
+.switch i {
+
+  position: absolute;
+
+  top: 3px;
+
+  left: 3px;
+
+  width: 18px;
+
+  height: 18px;
+
+  border-radius: 50%;
+
+  background: #fff;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+
+  transition: transform 0.35s var(--ease);
+
+}
+
+.switch.on {
+
+  background: linear-gradient(
+
+    135deg,
+
+    var(--c1),
+
+    var(--c2)
+
+  );
+
+}
+
+.switch.on i {
+
+  transform: translateX(16px);
+
+}
+
+/* =========================================================
+
+   18. RANGE SLIDERS
+
+\========================================================= */
+
+input[type='range'] {
+
+  -webkit-appearance: none;
+
+  appearance: none;
+
+  width: 100%;
+
+  height: 22px;
+
+  margin: 0;
+
+  background: transparent;
+
+  cursor: pointer;
+
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+
+  height: 5px;
+
+  border-radius: 5px;
+
+  background:
+
+    linear-gradient(
+
+      90deg,
+
+      var(--c1),
+
+      var(--c2)
+
+    ) 0 / var(--fill) 100% no-repeat,
+
+    rgba(255, 255, 255, 0.12);
+
+}
+
+input[type='range']::-webkit-slider-thumb {
+
+  -webkit-appearance: none;
+
+  appearance: none;
+
+  width: 18px;
+
+  height: 18px;
+
+  margin-top: -6.5px;
+
+  border-radius: 50%;
+
+  background: #fff;
+
+  box-shadow:
+
+    0 2px 10px rgba(0, 0, 0, 0.5),
+
+    0 0 0 4px color-mix(in srgb, var(--c1) 25%, transparent);
+
+  transition: box-shadow 0.2s;
+
+}
+
+input[type='range']:active::-webkit-slider-thumb {
+
+  box-shadow:
+
+    0 2px 10px rgba(0, 0, 0, 0.5),
+
+    0 0 0 7px color-mix(in srgb, var(--c1) 30%, transparent);
+
+}
+
+/* =========================================================
+
+   19. AURA MODE GRID
+
+\========================================================= */
+
+.mode-grid {
+
+  display: grid;
+
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: 8px;
+
+  transition:
+
+    opacity 0.3s,
+
+    filter 0.3s;
+
+}
+
+.mode-grid.dim {
+
+  opacity: 0.45;
+
+  filter: grayscale(0.7);
+
+}
+
+.mode-tile {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+  padding: 5px 5px 7px;
+
+  border-radius: 14px;
+
+  background: var(--glass);
+
+  border: 1px solid var(--line);
+
+  transition:
+
+    transform 0.25s var(--ease),
+
+    border-color 0.25s,
+
+    *background* 0.25s;
+
+}
+
+.mode-tile:hover {
+
+  transform: translateY(-2px);
+
+  background: rgba(255, 255, 255, 0.07);
+
+}
+
+.mode-tile.selected {
+
+  border-color: color-mix(in srgb, var(--c1) 70%, white);
+
+  background: color-mix(
+
+    in srgb,
+
+    var(--c1) 14%,
+
+    transparent
+
+  );
+
+  box-shadow: 0 0 20px -4px
+
+    color-mix(in srgb, var(--c1) 55%, transparent);
+
+}
+
+.mode-screen {
+
+  position: relative;
+
+  display: block;
+
+  aspect-ratio: 16 / 10;
+
+  border-radius: 9px;
+
+  overflow: hidden;
+
+  background: radial-gradient(
+
+    ellipse at 50% 40%,
+
+    #1a1a24,
+
+    #07070b
+
+  );
+
+}
+
+.mode-screen::before {
+
+  content: '';
+
+  position: absolute;
+
+  inset: 24% 20%;
+
+  border-radius: 4px;
+
+  background: rgba(255, 255, 255, 0.04);
+
+  border: 1px solid rgba(255, 255, 255, 0.06);
+
+}
+
+.preview-canvas {
+
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+
+  height: 100%;
+
+  display: block;
+
+}
+
+.mode-name {
+
+  font-size: 11.5px;
+
+  font-weight: 600;
+
+  text-align: center;
+
+  color: var(--ink-2);
+
+}
+
+.mode-tile.selected .mode-name {
+
+  color: var(--ink);
+
+}
+
+.mode-hint {
+
+  min-height: 16px;
+
+  font-size: 11.5px;
+
+  color: var(--ink-3);
+
+  text-align: center;
+
+}
+
+/* =========================================================
+
+   20. COLOR SWATCHES
+
+\========================================================= */
+
+.swatches {
+
+  display: flex;
+
+  gap: 10px;
+
+  flex-wrap: wrap;
+
+  padding: 2px;
+
+}
+
+.swatch {
+
+  width: 30px;
+
+  height: 30px;
+
+  border-radius: 50%;
+
+  box-shadow: inset 0 0 0 1px
+
+    rgba(255, 255, 255, 0.2);
+
+  transition:
+
+    transform 0.25s var(--ease),
+
+    box-shadow 0.25s;
+
+}
+
+.swatch:hover {
+
+  transform: scale(1.12);
+
+}
+
+.swatch.selected {
+
+  box-shadow:
+
+    0 0 0 2px #0b0b10,
+
+    0 0 0 4px #fff;
+
+}
+
+/* =========================================================
+
+   21. STATUS & SHORTCUTS
+
+\========================================================= */
+
+.status-line {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 2px;
+
+  font-size: 11.5px;
+
+  color: var(--ink-3);
+
+}
+
+.shortcuts {
+
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 5px;
+
+  font-size: 11px;
+
+  color: var(--ink-3);
+
+}
+
+.shortcuts span {
+
+  margin: 0 8px 0 3px;
+
+}
+
+kbd {
+
+  padding: 1px 6px;
+
+  border-radius: 6px;
+
+  font-family: inherit;
+
+  font-size: 10.5px;
+
+  font-weight: 600;
+
+  color: var(--ink-2);
+
+  background: rgba(255, 255, 255, 0.08);
+
+  border: 1px solid var(--line);
+
+}
+
+/* =========================================================
+
+   22. QUIT BUTTON
+
+\========================================================= */
+
+.quit {
+
+  align-self: center;
+
+  padding: 8px 16px;
+
+  border-radius: 99px;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  color: #fda4af;
+
+  background: rgba(244, 63, 94, 0.08);
+
+  border: 1px solid rgba(244, 63, 94, 0.2);
+
+  transition: *background* 0.2s;
+
+}
+
+.quit:hover {
+
+  background: rgba(244, 63, 94, 0.16);
+
+}
+
+/* =========================================================
+
+   23. ACCESSIBILITY & REDUCED MOTION
+
+\========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+
+  *::before,
+
+  *::after {
+
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    scroll-behavior: auto !important;
+
+    transition-duration: 0.01ms !important;
+
+  }
+
+  .orb,
+
+  .art-ring,
+
+  .eq i,
+
+  .lyrics-glyph {
+
+    animation: none !important;
+
+  }
+
+}
+
+
+/* =========================================================
+   SOUNAURA — COMPACT CONTROL HIT-TEST FIX
+   Keep the hidden controls out of the hit-test tree until
+   the compact island is hovered and the controls are visible.
+========================================================= */
+
+.island.compact .compact-right {
+  position: relative;
+  isolation: isolate;
+}
+
+.island.compact .compact-right .eq {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.island.compact .quick-controls {
+  position: relative;
+  z-index: 2;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s var(--ease),
+    visibility 0s linear 0.25s;
+}
+
+.island.compact:hover .quick-controls,
+.island.compact .quick-controls:focus-within {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s var(--ease),
+    visibility 0s;
+}
+
+/* Explicitly keep compact media buttons interactive. */
+.island.compact .quick-controls button {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
