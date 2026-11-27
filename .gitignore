@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-electron/
+release/
+media-control/bin/
+media-control/obj/
+media-control/publish/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+sounaura-source-only.zip
